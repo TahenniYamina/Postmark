@@ -1,26 +1,306 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #05060F;
+  --color-foreground: #F0F0FF;
+  --color-primary: #6C22E6;
+  --color-primary-hover: #7B3AEF;
+  --color-secondary: #1A1AFF;
+  --color-surface: #0D0E1F;
+  --color-surface-hover: #12132A;
+  --color-border: #1E1F3A;
+  --color-border-hover: #2E2F5A;
+  --color-text-primary: #F0F0FF;
+  --color-text-muted: #6B6B8A;
+  --color-text-dim: #4A4A6A;
+  --color-input-bg: #0A0B1A;
+  --color-danger: #EF4444;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --shadow-glow: 0 0 20px rgba(108, 34, 230, 0.5);
+  --shadow-glow-sm: 0 0 10px rgba(108, 34, 230, 0.3);
+  --shadow-glow-lg: 0 0 40px rgba(108, 34, 230, 0.6);
+  --shadow-glow-blue: 0 0 20px rgba(26, 26, 255, 0.4);
+  --shadow-glow-danger: 0 0 20px rgba(239, 68, 68, 0.5);
+  --shadow-glow-success: 0 0 20px rgba(34, 197, 94, 0.5);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-fade-in-up: fade-in-up 0.5s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+  --animate-gradient-border: gradient-border 3s linear infinite;
+  --animate-blob: blob 8s ease-in-out infinite;
+  --animate-spin-slow: spin 8s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Keyframes */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-20px);
   }
 }
 
+@keyframes glow-pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 20px rgba(108, 34, 230, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 0 40px rgba(108, 34, 230, 0.6);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gradient-border {
+  0% {
+    --border-angle: 0deg;
+  }
+
+  100% {
+    --border-angle: 360deg;
+  }
+}
+
+@keyframes blob {
+
+  0%,
+  100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.3;
+  }
+
+  33% {
+    transform: scale(1.1) translate(30px, -20px);
+    opacity: 0.4;
+  }
+
+  66% {
+    transform: scale(0.9) translate(-20px, 30px);
+    opacity: 0.25;
+  }
+}
+
+@keyframes neon-underline {
+  0% {
+    width: 0;
+  }
+
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes progress-check {
+  0% {
+    transform: scale(0);
+  }
+
+  50% {
+    transform: scale(1.2);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05060F;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E1F3A;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2E2F5A;
+}
+
+/* Base styles */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #05060F;
+  color: #F0F0FF;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Utility classes */
+.glassmorphism {
+  background: rgba(13, 14, 31, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(30, 31, 58, 0.5);
+}
+
+.neon-glow {
+  box-shadow: 0 0 20px rgba(108, 34, 230, 0.5);
+}
+
+.neon-glow-sm {
+  box-shadow: 0 0 10px rgba(108, 34, 230, 0.3);
+}
+
+.neon-glow-lg {
+  box-shadow: 0 0 40px rgba(108, 34, 230, 0.6);
+}
+
+.neon-glow-blue {
+  box-shadow: 0 0 20px rgba(26, 26, 255, 0.4);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #6C22E6, #1A1AFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.animated-gradient-border {
+  position: relative;
+  background: #0D0E1F;
+  border-radius: 16px;
+}
+
+.animated-gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 17px;
+  padding: 1px;
+  background: linear-gradient(var(--border-angle, 0deg),
+      #6C22E6,
+      #1A1AFF,
+      #6C22E6);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: gradient-border 3s linear infinite;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.animated-gradient-border:hover::before {
+  opacity: 1;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg,
+      #0D0E1F 25%,
+      #1E1F3A 50%,
+      #0D0E1F 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* Nav link hover effect */
+.nav-link-hover {
+  position: relative;
+}
+
+.nav-link-hover::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #6C22E6, #1A1AFF);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 8px rgba(108, 34, 230, 0.5);
+}
+
+.nav-link-hover:hover::after {
+  width: 100%;
+}
+
+/* Drag and drop zone */
+.drag-zone {
+  border: 2px dashed #1E1F3A;
+  transition: all 0.3s ease;
+}
+
+.drag-zone:hover,
+.drag-zone.active {
+  border-color: #6C22E6;
+  background: rgba(108, 34, 230, 0.05);
+  box-shadow: 0 0 20px rgba(108, 34, 230, 0.1) inset;
+}
+
+/* Custom checkbox */
+.custom-checkbox {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #1E1F3A;
+  border-radius: 4px;
+  background: #0A0B1A;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.custom-checkbox:checked {
+  background: #6C22E6;
+  border-color: #6C22E6;
 }
