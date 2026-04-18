@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -102,6 +102,53 @@ export default function EventResultsPage() {
   const [activeTab, setActiveTab] = useState('linkedin');
   const [content, setContent] = useState(mockContent);
   const [editing, setEditing] = useState(false);
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Check if there is fresh content from the most recent generation
+    const saved = localStorage.getItem('latestGeneratedContent');
+    if (saved) {
+      try {
+        let parsed = JSON.parse(saved);
+        // Handle cases where n8n returns a stringified object inside a string
+        if (typeof parsed === 'string') {
+          try {
+            parsed = JSON.parse(parsed);
+          } catch (e) {
+            console.error('Failed to parse inner JSON:', e);
+          }
+        }
+
+        // Apply n8n results to the state
+        setContent({
+          linkedin: parsed.linkedin || mockContent.linkedin,
+          instagram: parsed.instagram || mockContent.instagram,
+          blog: parsed.blog || mockContent.blog,
+          twitter: parsed.twitter || mockContent.twitter,
+        });
+
+        // Handle image data if present (storing in localStorage during new/page.tsx)
+        if (parsed.image) {
+          // Priority 1: Case where 'data' or 'base64' property is present
+          const imgData = parsed.image.data || parsed.image.base64;
+          if (imgData) {
+            setGeneratedImage(`data:${parsed.image.mimeType || 'image/png'};base64,${imgData}`);
+          } 
+          // Priority 2: Case where the image is just a direct Base64 string or URL
+          else if (typeof parsed.image === 'string') {
+            if (parsed.image.startsWith('http') || parsed.image.startsWith('data:')) {
+              setGeneratedImage(parsed.image);
+            } else {
+              // Assume it's a raw base64 string if it's long
+              setGeneratedImage(`data:image/png;base64,${parsed.image}`);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Error loading generated content:', err);
+      }
+    }
+  }, []);
 
   const currentContent = content[activeTab as keyof typeof content];
 
@@ -181,6 +228,26 @@ export default function EventResultsPage() {
               </Button>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {generatedImage && (
+                <div className="relative group aspect-square rounded-xl overflow-hidden bg-surface border-2 border-primary shadow-[0_0_15px_rgba(108,34,230,0.2)]">
+                  <img 
+                    src={generatedImage} 
+                    alt="Generated Content" 
+                    className="w-full h-full object-cover"
+                  />
+                  <Badge variant="generated" className="absolute top-2 left-2">New</Badge>
+                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <Button variant="ghost" size="sm" icon={<Download className="w-3.5 h-3.5" />} onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = generatedImage;
+                        link.download = 'generated-content.png';
+                        link.click();
+                    }}>
+                      Download
+                    </Button>
+                  </div>
+                </div>
+              )}
               {[1,2,3,4,5,6].map((i) => (
                 <div key={i} className="relative group aspect-square rounded-xl overflow-hidden bg-surface border border-border">
                   <div className="w-full h-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center">

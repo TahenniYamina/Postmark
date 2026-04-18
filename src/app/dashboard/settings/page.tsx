@@ -26,6 +26,9 @@ export default function SettingsPage() {
   const [webhookUrl, setWebhookUrl] = useState(
     process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || 'https://aurateam.app.n8n.cloud/webhook/gcvghg'
   );
+  const [imageWebhookUrl, setImageWebhookUrl] = useState(
+    process.env.NEXT_PUBLIC_N8N_IMAGE_WEBHOOK_URL || 'https://aurateam.app.n8n.cloud/webhook/gcvghg1'
+  );
 
   const [profile, setProfile] = useState({
     fullName: 'Demo User',
@@ -40,7 +43,7 @@ export default function SettingsPage() {
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 5000));
     addToast('Settings saved!', 'success');
     setSaving(false);
   };
@@ -173,9 +176,15 @@ export default function SettingsPage() {
               Connect Postmark to your n8n workflows. Content generation requests will be sent to this webhook URL.
             </p>
             <Input
-              label="Webhook URL"
+              label="Content Webhook URL (JSON)"
               value={webhookUrl}
               onChange={(e) => { setWebhookUrl(e.target.value); setWebhookStatus('untested'); }}
+              placeholder="https://your-n8n-instance.com/webhook/..."
+            />
+            <Input
+              label="Image Webhook URL (Binary)"
+              value={imageWebhookUrl}
+              onChange={(e) => { setImageWebhookUrl(e.target.value); setWebhookStatus('untested'); }}
               placeholder="https://your-n8n-instance.com/webhook/..."
             />
             <div className="flex items-center gap-4">
@@ -209,24 +218,24 @@ export default function SettingsPage() {
             <div className="p-4 bg-input-bg border border-border rounded-xl">
               <p className="text-xs text-text-muted mb-2">Example payload sent to webhook:</p>
               <pre className="text-xs text-text-primary font-mono overflow-x-auto whitespace-pre-wrap">
-{JSON.stringify({
-  eventId: "uuid",
-  orgId: "uuid",
-  eventName: "Event Name",
-  eventDate: "2025-03-15",
-  location: "San Francisco, CA",
-  eventType: "Conference",
-  notes: "Event notes...",
-  photos: ["url1", "url2"],
-  brandKit: {
-    primaryColor: "#6C22E6",
-    secondaryColor: "#1A1AFF",
-    accentColor: "#8B5CF6",
-    fontHeading: "Inter",
-    fontBody: "Inter",
-    frameStyle: "neon"
-  }
-}, null, 2)}
+                {JSON.stringify({
+                  eventId: "uuid",
+                  orgId: "uuid",
+                  eventName: "Event Name",
+                  eventDate: "2025-03-15",
+                  location: "San Francisco, CA",
+                  eventType: "Conference",
+                  notes: "Event notes...",
+                  photos: ["url1", "url2"],
+                  brandKit: {
+                    primaryColor: "#6C22E6",
+                    secondaryColor: "#1A1AFF",
+                    accentColor: "#8B5CF6",
+                    fontHeading: "Inter",
+                    fontBody: "Inter",
+                    frameStyle: "neon"
+                  }
+                }, null, 2)}
               </pre>
             </div>
 

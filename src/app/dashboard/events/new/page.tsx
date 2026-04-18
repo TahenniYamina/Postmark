@@ -94,41 +94,65 @@ export default function NewEventPage() {
       await new Promise((r) => setTimeout(r, 1200));
     }
 
-    // Call n8n webhook
     try {
-      const webhookUrl = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || 'https://aurateam.app.n8n.cloud/webhook/gcvghg';
-      const payload = {
-        eventId: crypto.randomUUID(),
-        orgId: crypto.randomUUID(),
-        eventName: form.name,
-        eventDate: form.date,
-        location: form.location,
-        eventType: form.eventType,
-        notes: form.notes,
-        photos: photos.map((_, i) => `https://placeholder-photo-${i + 1}.jpg`),
-        brandKit: {
-          primaryColor: form.primaryColor,
-          secondaryColor: form.secondaryColor,
-          accentColor: form.accentColor,
-          fontHeading: FONT_PAIRS[form.fontPairIndex].heading,
-          fontBody: FONT_PAIRS[form.fontPairIndex].body,
-          frameStyle: form.frameStyle,
-        },
-      };
-
-      await fetch(webhookUrl, {
+      // 1. Create the event in Supabase
+      const createRes = await fetch('/api/events', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => {
-        // Webhook might not be configured yet
+        body: JSON.stringify({
+          name: form.name,
+          date: form.date,
+          location: form.location,
+          eventType: form.eventType,
+          notes: form.notes,
+        }),
       });
 
-      addToast('Content generated successfully!', 'success');
-      router.push('/dashboard/events/1');
-    } catch {
-      addToast('Generation completed (webhook may be offline)', 'info');
-      router.push('/dashboard/events/1');
+      if (!createRes.ok) {
+        throw new Error('Failed to create event in database');
+      }
+
+      const { event } = await createRes.json();
+      const eventId = event.id;
+
+      // 2. Call internal API proxy with the real Event ID
+      const res = await fetch(`/api/events/${eventId}/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventData: {
+            name: form.name,
+            date: form.date,
+            location: form.location,
+            eventType: form.eventType,
+            notes: form.notes,
+          },
+          brandKit: {
+            primaryColor: form.primaryColor,
+            secondaryColor: form.secondaryColor,
+            accentColor: form.accentColor,
+            fontHeading: FONT_PAIRS[form.fontPairIndex].heading,
+            fontBody: FONT_PAIRS[form.fontPairIndex].body,
+            frameStyle: form.frameStyle,
+          }
+        }),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        const finalResult = json.data;
+        
+        // Save the real output from the proxy into browser storage for quick display
+        localStorage.setItem('latestGeneratedContent', JSON.stringify(finalResult));
+        addToast('Content and image generated successfully!', 'success');
+        router.push(`/dashboard/events/${eventId}`);
+      } else {
+        const error = await res.json();
+        throw new Error(error.error || 'Generation failed');
+      }
+    } catch (err: any) {
+      console.error('Generation Error:', err);
+      addToast(err.message || 'Generation failed', 'error');
     } finally {
       setGenerating(false);
     }

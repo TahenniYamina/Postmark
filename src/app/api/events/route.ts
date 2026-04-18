@@ -8,11 +8,20 @@ export async function GET() {
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     // Get user's org
-    const { data: org } = await supabase
+    let { data: org } = await supabase
       .from('organizations')
       .select('id')
       .eq('owner_id', user.id)
       .single();
+
+    if (!org) {
+      const { data: newOrg } = await supabase
+        .from('organizations')
+        .insert({ owner_id: user.id, name: 'My Organization' })
+        .select('id')
+        .single();
+      org = newOrg;
+    }
 
     if (!org) return NextResponse.json({ events: [] });
 
@@ -38,11 +47,21 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // Get user's org
-    const { data: org } = await supabase
+    let { data: org } = await supabase
       .from('organizations')
       .select('id')
       .eq('owner_id', user.id)
       .single();
+
+    if (!org) {
+      const { data: newOrg, error: orgError } = await supabase
+        .from('organizations')
+        .insert({ owner_id: user.id, name: 'My Organization' })
+        .select('id')
+        .single();
+      if (orgError) throw orgError;
+      org = newOrg;
+    }
 
     if (!org) return NextResponse.json({ error: 'No organization found' }, { status: 400 });
 
